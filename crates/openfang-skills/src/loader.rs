@@ -168,9 +168,9 @@ async fn execute_node(
         )));
     }
 
-    let node = find_node().ok_or_else(|| {
+    let node = find_bun().or_else(|| find_node()).ok_or_else(|| {
         SkillError::RuntimeNotAvailable(
-            "Node.js not found. Install Node.js 18+ to run Node skills.".to_string(),
+            "JavaScript runtime not found. Install Bun 1.0+ (recommended) or Node.js 18+ to run Node skills.".to_string(),
         )
     })?;
 
@@ -180,7 +180,7 @@ async fn execute_node(
     });
 
     debug!(
-        "Executing Node.js skill: {} {}",
+        "Executing JavaScript skill with {}: {}",
         node,
         script_path.display()
     );
@@ -282,6 +282,21 @@ fn find_node() -> Option<String> {
     None
 }
 
+
+/// Find Bun binary.
+fn find_bun() -> Option<String> {
+    if std::process::Command::new("bun")
+        .arg("--version")
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .is_ok()
+    {
+        return Some("bun".to_string());
+    }
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -295,6 +310,11 @@ mod tests {
     #[test]
     fn test_find_node() {
         let _ = find_node();
+    }
+
+    #[test]
+    fn test_find_bun() {
+        let _ = find_bun();
     }
 
     #[tokio::test]

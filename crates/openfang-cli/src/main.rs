@@ -2589,21 +2589,40 @@ decay_rate = 0.05
         }
     }
 
-    // Node.js runtime check
-    match std::process::Command::new("node").arg("--version").output() {
-        Ok(output) if output.status.success() => {
-            let version = String::from_utf8_lossy(&output.stdout).trim().to_string();
-            if !json {
-                ui::check_ok(&format!("Node.js: {version}"));
+    // JavaScript runtime check (Bun prioritized over Node.js)
+    let mut js_runtime_found = false;
+    let mut js_runtime_detected_version = String::new();
+    let mut js_runtime_detected_name = String::new();
+    let js_runtimes = [("bun", "Bun"), ("node", "Node.js")];
+
+    for (executable, formal_name) in js_runtimes {
+        if let Ok(output) = std::process::Command::new(executable)
+            .arg("--version")
+            .output()
+        {
+            if output.status.success() {
+                let version = String::from_utf8_lossy(&output.stdout).trim().to_string();
+                if !json {
+                    ui::check_ok(&format!("{formal_name}: {version}"));
+                }
+                js_runtime_detected_version = version;
+                js_runtime_detected_name = formal_name.to_string();
+                js_runtime_found = true;
+                break;
             }
-            checks.push(serde_json::json!({"check": "node", "status": "ok", "version": version}));
         }
-        _ => {
-            if !json {
-                ui::check_warn("Node.js not found (needed for Node skill runtime)");
-            }
-            checks.push(serde_json::json!({"check": "node", "status": "warn"}));
-        }
+    }
+
+    if js_runtime_found {
+        checks.push(serde_json::json!({
+            "check": "js_runtime",
+            "status": "ok",
+            "engine": js_runtime_detected_name.to_lowercase(),
+            "version": js_runtime_detected_version
+        }));
+    } else {
+        ui::check_warn("JavaScript runtime not found (Bun or Node.js required)");
+        checks.push(serde_json::json!({"check": "node", "status": "warn"}));
     }
 
     if json {
