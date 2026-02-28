@@ -101,6 +101,14 @@ const PROVIDERS: &[ProviderInfo] = &[
         hint: "",
     },
     ProviderInfo {
+        name: "zhipuai_coding",
+        display: "ZhipuAI Coding Plan",
+        env_var: "ZHIPU_API_KEY",
+        default_model: "glm-4.7",
+        needs_key: true,
+        hint: "coding plan",
+    },
+    ProviderInfo {
         name: "ollama",
         display: "Ollama",
         env_var: "OLLAMA_API_KEY",
@@ -1593,7 +1601,7 @@ fn draw_provider(f: &mut Frame, area: Rect, state: &mut State) {
             } else {
                 Span::styled("  ", Style::default())
             };
-            let name_span = Span::raw(format!("{:<14}", p.display));
+            let name_span = Span::raw(format!("{:<22}", p.display));
             let hint_text = if detected {
                 format!("{} detected", p.env_var)
             } else if !p.needs_key {

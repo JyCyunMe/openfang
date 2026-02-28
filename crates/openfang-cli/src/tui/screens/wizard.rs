@@ -13,77 +13,109 @@ use crate::tui::theme;
 /// Provider metadata for the setup wizard.
 struct ProviderInfo {
     name: &'static str,
+    display: &'static str,
     env_var: &'static str,
     default_model: &'static str,
     needs_key: bool,
+    hint: &'static str,
 }
 
 const PROVIDERS: &[ProviderInfo] = &[
     ProviderInfo {
         name: "groq",
+        display: "Groq",
         env_var: "GROQ_API_KEY",
         default_model: "llama-3.3-70b-versatile",
         needs_key: true,
+        hint: "fast inference",
     },
     ProviderInfo {
         name: "anthropic",
+        display: "Anthropic",
         env_var: "ANTHROPIC_API_KEY",
         default_model: "claude-sonnet-4-20250514",
         needs_key: true,
+        hint: "",
     },
     ProviderInfo {
         name: "openai",
+        display: "OpenAI",
         env_var: "OPENAI_API_KEY",
         default_model: "gpt-4o",
         needs_key: true,
+        hint: "",
     },
     ProviderInfo {
         name: "openrouter",
+        display: "OpenRouter",
         env_var: "OPENROUTER_API_KEY",
         default_model: "anthropic/claude-sonnet-4-20250514",
         needs_key: true,
+        hint: "multi-provider",
     },
     ProviderInfo {
         name: "deepseek",
+        display: "DeepSeek",
         env_var: "DEEPSEEK_API_KEY",
         default_model: "deepseek-chat",
         needs_key: true,
+        hint: "",
     },
     ProviderInfo {
         name: "together",
+        display: "Together AI",
         env_var: "TOGETHER_API_KEY",
         default_model: "meta-llama/Llama-3.3-70B-Instruct-Turbo",
         needs_key: true,
+        hint: "",
     },
     ProviderInfo {
         name: "mistral",
+        display: "Mistral AI",
         env_var: "MISTRAL_API_KEY",
         default_model: "mistral-large-latest",
         needs_key: true,
+        hint: "",
     },
     ProviderInfo {
         name: "fireworks",
+        display: "Fireworks AI",
         env_var: "FIREWORKS_API_KEY",
         default_model: "accounts/fireworks/models/llama-v3p3-70b-instruct",
         needs_key: true,
+        hint: "",
+    },
+    ProviderInfo {
+        name: "zhipuai_coding",
+        display: "ZhipuAI Coding Plan",
+        env_var: "ZHIPU_API_KEY",
+        default_model: "glm-4.7",
+        needs_key: true,
+        hint: "coding plan",
     },
     ProviderInfo {
         name: "ollama",
+        display: "Ollama",
         env_var: "OLLAMA_API_KEY",
         default_model: "llama3.2",
         needs_key: false,
+        hint: "local",
     },
     ProviderInfo {
         name: "vllm",
+        display: "vLLM",
         env_var: "VLLM_API_KEY",
         default_model: "local-model",
         needs_key: false,
+        hint: "local",
     },
     ProviderInfo {
         name: "lmstudio",
+        display: "LM Studio",
         env_var: "LMSTUDIO_API_KEY",
         default_model: "local-model",
         needs_key: false,
+        hint: "local",
     },
 ];
 
@@ -448,12 +480,11 @@ fn draw_provider(f: &mut Frame, area: Rect, state: &mut WizardState) {
                 format!("requires {}", p.env_var)
             };
             ListItem::new(Line::from(vec![
-                Span::raw(format!("  {:<14}", p.name)),
+                Span::raw(format!("  {:<22}", p.display)),
                 Span::styled(hint, theme::dim_style()),
             ]))
         })
         .collect();
-
     let list = List::new(items)
         .highlight_style(
             Style::default()
