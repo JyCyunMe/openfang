@@ -15,9 +15,9 @@ use openfang_types::model_catalog::{
     AI21_BASE_URL, ANTHROPIC_BASE_URL, CEREBRAS_BASE_URL, COHERE_BASE_URL, DEEPSEEK_BASE_URL,
     FIREWORKS_BASE_URL, GEMINI_BASE_URL, GROQ_BASE_URL, HUGGINGFACE_BASE_URL, LMSTUDIO_BASE_URL,
     MINIMAX_BASE_URL, MISTRAL_BASE_URL, MOONSHOT_BASE_URL, OLLAMA_BASE_URL, OPENAI_BASE_URL,
-    OPENROUTER_BASE_URL, PERPLEXITY_BASE_URL, QIANFAN_BASE_URL, QWEN_BASE_URL,
-    REPLICATE_BASE_URL, SAMBANOVA_BASE_URL, TOGETHER_BASE_URL, VLLM_BASE_URL, XAI_BASE_URL,
-    ZHIPU_BASE_URL, ZHIPU_CODING_BASE_URL,
+    OPENROUTER_BASE_URL, PERPLEXITY_BASE_URL, QIANFAN_BASE_URL, QWEN_BASE_URL, REPLICATE_BASE_URL,
+    SAMBANOVA_BASE_URL, TOGETHER_BASE_URL, VLLM_BASE_URL, XAI_BASE_URL, ZHIPU_BASE_URL,
+    ZHIPU_CODING_BASE_URL,
 };
 use std::sync::Arc;
 
@@ -455,6 +455,37 @@ mod tests {
         let d = provider_defaults("huggingface").unwrap();
         assert_eq!(d.base_url, "https://api-inference.huggingface.co/v1");
         assert_eq!(d.api_key_env, "HF_API_KEY");
+        assert!(d.key_required);
+    }
+    #[test]
+    fn test_provider_defaults_zhipu() {
+        let d = provider_defaults("zhipu").unwrap();
+        assert_eq!(d.base_url, "https://open.bigmodel.cn/api/paas/v4");
+        assert_eq!(d.api_key_env, "ZHIPU_API_KEY");
+        assert!(d.key_required);
+    }
+
+    #[test]
+    fn test_provider_defaults_zhipu_coding() {
+        let d = provider_defaults("zhipu_coding").unwrap();
+        assert_eq!(d.base_url, "https://open.bigmodel.cn/api/coding/paas/v4");
+        assert_eq!(d.api_key_env, "ZHIPU_API_KEY");
+        assert!(d.key_required);
+    }
+
+    #[test]
+    fn test_provider_defaults_zhipu_alias_glm() {
+        let d = provider_defaults("glm").unwrap();
+        assert_eq!(d.base_url, "https://open.bigmodel.cn/api/paas/v4");
+        assert_eq!(d.api_key_env, "ZHIPU_API_KEY");
+        assert!(d.key_required);
+    }
+
+    #[test]
+    fn test_provider_defaults_zhipu_coding_alias_codegeex() {
+        let d = provider_defaults("codegeex").unwrap();
+        assert_eq!(d.base_url, "https://open.bigmodel.cn/api/coding/paas/v4");
+        assert_eq!(d.api_key_env, "ZHIPU_API_KEY");
         assert!(d.key_required);
     }
 }

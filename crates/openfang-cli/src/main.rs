@@ -1224,6 +1224,12 @@ fn provider_list() -> Vec<(&'static str, &'static str, &'static str, &'static st
             "openrouter/auto",
             "OpenRouter",
         ),
+        (
+            "zhipuai_coding",
+            "ZHIPU_API_KEY",
+            "glm-4.7",
+            "ZhipuAI Coding Plan",
+        ),
     ]
 }
 
@@ -2111,6 +2117,7 @@ decay_rate = 0.05
         ("TOGETHER_API_KEY", "Together", "together"),
         ("MISTRAL_API_KEY", "Mistral", "mistral"),
         ("FIREWORKS_API_KEY", "Fireworks", "fireworks"),
+        ("ZHIPU_API_KEY", "ZhipuAI Coding Plan", "zhipuai_coding"),
     ];
 
     let mut any_key_set = false;
@@ -2589,21 +2596,44 @@ decay_rate = 0.05
         }
     }
 
-    // Node.js runtime check
-    match std::process::Command::new("node").arg("--version").output() {
-        Ok(output) if output.status.success() => {
-            let version = String::from_utf8_lossy(&output.stdout).trim().to_string();
-            if !json {
-                ui::check_ok(&format!("Node.js: {version}"));
+    // JavaScript runtime check (Bun prioritized over Node.js)
+    let mut js_runtime_found = false;
+    let mut js_runtime_detected_version = String::new();
+    let mut js_runtime_detected_name = String::new();
+    let js_runtimes = [("bun", "Bun"), ("node", "Node.js")];
+
+    for (executable, formal_name) in js_runtimes {
+        if let Ok(output) = std::process::Command::new(executable)
+            .arg("--version")
+            .output()
+        {
+            if output.status.success() {
+                let version = String::from_utf8_lossy(&output.stdout).trim().to_string();
+                if !json {
+                    ui::check_ok(&format!("{formal_name}: {version}"));
+                }
+                // Record first available runtime (Bun has priority)
+                js_runtime_detected_version = version;
+                js_runtime_detected_name = formal_name.to_string();
+                js_runtime_found = true;
+                break; // Use first available runtime, skip remaining
             }
-            checks.push(serde_json::json!({"check": "node", "status": "ok", "version": version}));
         }
-        _ => {
-            if !json {
-                ui::check_warn("Node.js not found (needed for Node skill runtime)");
-            }
-            checks.push(serde_json::json!({"check": "node", "status": "warn"}));
-        }
+    }
+
+    if js_runtime_found {
+        checks.push(serde_json::json!({
+            "check": "js_runtime",
+            "status": "ok",
+            "engine": js_runtime_detected_name.to_lowercase(),
+            "version": js_runtime_detected_version
+        }));
+    } else {
+                ui::check_warn("JavaScript runtime not found (Bun or Node.js required)");
+        checks.push(serde_json::json!({
+            "check": "node",
+            "status": "warn"
+        }));
     }
 
     if json {
